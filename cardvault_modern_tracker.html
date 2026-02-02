@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CardVault – Track Your Collection</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --bg:#0b1220;
+  --card:#121a2b;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
+  --accent:#6366f1;
+}
+.light {
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#475569;
+  --accent:#4f46e5;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Inter, system-ui, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 32px;
+}
+
+header h1 { margin:0; font-size:22px; }
+
+button {
+  background:var(--accent);
+  border:none;
+  color:white;
+  padding:10px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:32px;
+}
+
+.card {
+  background:var(--card);
+  border-radius:16px;
+  padding:24px;
+  margin-bottom:24px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:14px;
+}
+
+input, select {
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #334155;
+  background:transparent;
+  color:var(--text);
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,td {
+  padding:12px;
+  border-bottom:1px solid #1e293b;
+  text-align:left;
+}
+
+.hero {
+  display:grid;
+  grid-template-columns:1.2fr 1fr;
+  gap:40px;
+  align-items:center;
+  min-height:75vh;
+}
+
+.hero h2 {
+  font-size:42px;
+  margin-bottom:12px;
+}
+
+.hero p {
+  font-size:18px;
+  color:var(--muted);
+}
+
+.badges span {
+  display:inline-block;
+  margin-right:8px;
+  margin-top:10px;
+  background:#1e293b;
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:14px;
+}
+
+.nav {
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.green { color:#22c55e; }
+.red { color:#ef4444; }
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  padding:30px;
+}
+</style>
+</head>
+
+<body>
+<header>
+  <h1>🃏 CardVault</h1>
+  <div>
+    <button onclick="toggleTheme()">Theme</button>
+    <button onclick="start()">Launch App</button>
+  </div>
+</header>
+
+<!-- LANDING PAGE -->
+<div id="landing" class="container">
+  <section class="hero">
+    <div>
+      <h2>Track. Value. Collect smarter.</h2>
+      <p>
+        CardVault helps you track your sports & Pokémon card collection,
+        calculate gains, and instantly find eBay sold comps — all in one clean dashboard.
+      </p>
+
+      <div class="badges">
+        <span>📊 Portfolio Tracking</span>
+        <span>💰 Gain / Loss</span>
+        <span>🔍 eBay Sold Comps</span>
+        <span>🏆 PSA / BGS / SGC</span>
+      </div>
+
+      <br>
+      <button onclick="start()">Get Started</button>
+    </div>
+
+    <div class="card">
+      <h3>Why collectors use CardVault</h3>
+      <ul>
+        <li>✔ No accounts or paywalls</li>
+        <li>✔ Works offline</li>
+        <li>✔ Clean, modern UI</li>
+        <li>✔ Built for real collectors</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- APP -->
+<div id="app" class="container" style="display:none">
+
+<div class="nav">
+  <button onclick="show('dashboard')">Dashboard</button>
+  <button onclick="show('collection')">Collection</button>
+  <button onclick="show('lookup')">Lookup</button>
+</div>
+
+<div id="dashboard" class="card"></div>
+
+<div id="collection" class="card" style="display:none">
+<h3>Add Card</h3>
+<div class="grid">
+  <input id="name" placeholder="Card / Player / Pokémon">
+  <input id="set" placeholder="Set / Year">
+  <select id="grade">
+    <option>Raw</option>
+    <option>PSA 10</option>
+    <option>PSA 9</option>
+    <option>BGS 9.5</option>
+    <option>SGC 10</option>
+  </select>
+  <input id="paid" type="number" placeholder="Paid ($)">
+  <input id="value" type="number" placeholder="Value ($)">
+</div>
+<br>
+<button onclick="addCard()">Add Card</button>
+
+<h3 style="margin-top:30px">My Cards</h3>
+<table>
+<thead>
+<tr>
+<th>Card</th><th>Set</th><th>Grade</th>
+<th>Paid</th><th>Value</th><th>Gain</th><th></th>
+</tr>
+</thead>
+<tbody id="list"></tbody>
+</table>
+</div>
+
+<div id="lookup" class="card" style="display:none">
+<h3>Card Lookup</h3>
+<input id="search" placeholder="Search card">
+<select id="searchGrade">
+  <option>Raw</option>
+  <option>PSA 10</option>
+  <option>PSA 9</option>
+  <option>BGS 9.5</option>
+  <option>SGC 10</option>
+</select>
+<br><br>
+<button onclick="lookup()">View eBay Sold Comps</button>
+</div>
+
+</div>
+
+<footer>
+  CardVault • Built for collectors
+</footer>
+
+<script>
+let cards = JSON.parse(localStorage.getItem("cards")) || [];
+
+function toggleTheme(){ document.body.classList.toggle("light"); }
+
+function start(){
+  landing.style.display="none";
+  app.style.display="block";
+  render();
+}
+
+function show(id){
+  ["dashboard","collection","lookup"].forEach(x=>{
+    document.getElementById(x).style.display = x===id?"block":"none";
+  });
+}
+
+function dashboard(){
+  let spent=0, value=0;
+  cards.forEach(c=>{ spent+=c.paid; value+=c.value; });
+  let gain=value-spent;
+  let pct=spent?((gain/spent)*100).toFixed(1):0;
+  dashboard.innerHTML=`
+    <h3>Dashboard</h3>
+    <p>Total Cards: <b>${cards.length}</b></p>
+    <p>Total Spent: <b>$${spent}</b></p>
+    <p>Total Value: <b>$${value}</b></p>
+    <p>Gain/Loss: <b class="${gain>=0?'green':'red'}">$${gain}</b></p>
+    <p>Return: <b>${pct}%</b></p>
+  `;
+}
+
+function addCard(){
+  cards.push({
+    name:name.value,set:set.value,grade:grade.value,
+    paid:+paid.value,value:+value.value
+  });
+  localStorage.setItem("cards",JSON.stringify(cards));
+  render();
+}
+
+function delCard(i){
+  cards.splice(i,1);
+  localStorage.setItem("cards",JSON.stringify(cards));
+  render();
+}
+
+function render(){
+  list.innerHTML="";
+  cards.forEach((c,i)=>{
+    let g=c.value-c.paid;
+    let ebay=`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(
+      c.name+" "+c.set+" "+c.grade
+    )}&LH_Sold=1&LH_Complete=1`;
+    list.innerHTML+=`
+      <tr>
+        <td>${c.name}</td>
+        <td>${c.set}</td>
+        <td>${c.grade}</td>
+        <td>$${c.paid}</td>
+        <td>$${c.value}</td>
+        <td class="${g>=0?'green':'red'}">$${g}</td>
+        <td>
+          <a href="${ebay}" target="_blank">eBay</a>
+          <button onclick="delCard(${i})">🗑</button>
+        </td>
+      </tr>`;
+  });
+  dashboard();
+}
+
+function lookup(){
+  let q=search.value+" "+searchGrade.value;
+  window.open(
+    `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}&LH_Sold=1&LH_Complete=1`,
+    "_blank"
+  );
+}
+</script>
+</body>
+</html>
